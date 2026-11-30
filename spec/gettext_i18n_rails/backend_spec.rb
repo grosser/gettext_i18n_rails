@@ -108,7 +108,8 @@ describe GettextI18nRails::Backend do
       end
     end
 
-    it "falls back to other locales for non-gettext keys when I18n::Backend::Fallbacks is included" do
+    it "falls back to other locales for non-gettext keys with config.i18n.fallbacks" do
+      # See I18n::Railtie in rails/rails where config.i18n.fallbacks takes effect for I18n::Backend::Fallbacks
       backend = Class.new(GettextI18nRails::Backend) do
         include I18n::Backend::Fallbacks
       end
