@@ -96,34 +96,31 @@ describe GettextI18nRails::Backend do
       subject.translate('xx', 'c', {}).should == 'd'
     end
 
-    it "throws :exception for non-gettext keys missing in the locale" do
-      begin
+    context "with fallbacks" do
+      around do |example|
         original_fallbacks = I18n.fallbacks
         I18n.fallbacks = [:de]
-
-        subject.store_translations(:de, greeting: "Hallo")
-        lambda { subject.translate(:en, :greeting, {}) }.should throw_symbol(:exception)
+        example.run
       ensure
         I18n.fallbacks = original_fallbacks
       end
-    end
 
-    it "falls back to other locales for non-gettext keys with config.i18n.fallbacks" do
-      # See I18n::Railtie in rails/rails where config.i18n.fallbacks takes effect for I18n::Backend::Fallbacks
-      backend = Class.new(GettextI18nRails::Backend) do
-        include I18n::Backend::Fallbacks
+      # Using a subclass so that we can safely include I18n::Backend::Fallbacks without affecting other tests
+      let(:backend_klass) { Class.new(GettextI18nRails::Backend) }
+
+      it "throws :exception for non-gettext keys missing in the locale" do
+        backend = backend_klass.new
+        backend.store_translations(:de, greeting: "Hallo")
+        lambda { backend.translate(:en, :greeting, {}) }.should throw_symbol(:exception)
       end
 
-      subject = backend.new
+      it "falls back to other locales for non-gettext keys with config.i18n.fallbacks" do
+        # See I18n::Railtie in rails/rails where config.i18n.fallbacks takes effect for I18n::Backend::Fallbacks
+        backend_klass.include(I18n::Backend::Fallbacks)
 
-      begin
-        original_fallbacks = I18n.fallbacks
-        I18n.fallbacks = [:de]
-
+        subject = backend_klass.new
         subject.store_translations(:de, greeting: "Hallo")
         subject.translate(:en, :greeting, {}).should == "Hallo"
-      ensure
-        I18n.fallbacks = original_fallbacks
       end
     end
 
