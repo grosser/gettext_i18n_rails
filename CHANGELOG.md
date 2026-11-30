@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.4.0
+
 - Respect application config when `config.i18n.fallbacks` is `true`
 
 ## 2.3.0
