@@ -96,6 +96,34 @@ describe GettextI18nRails::Backend do
       subject.translate('xx', 'c', {}).should == 'd'
     end
 
+    context "with fallbacks" do
+      around do |example|
+        original_fallbacks = I18n.fallbacks
+        I18n.fallbacks = [:de]
+        example.run
+      ensure
+        I18n.fallbacks = original_fallbacks
+      end
+
+      # Using a subclass so that we can safely include I18n::Backend::Fallbacks without affecting other tests
+      let(:backend_klass) { Class.new(GettextI18nRails::Backend) }
+
+      it "throws :exception for non-gettext keys missing in the locale" do
+        backend = backend_klass.new
+        backend.store_translations(:de, greeting: "Hallo")
+        lambda { backend.translate(:en, :greeting, {}) }.should throw_symbol(:exception)
+      end
+
+      it "falls back to other locales for non-gettext keys with config.i18n.fallbacks" do
+        # See I18n::Railtie in rails/rails where config.i18n.fallbacks takes effect for I18n::Backend::Fallbacks
+        backend_klass.include(I18n::Backend::Fallbacks)
+
+        subject = backend_klass.new
+        subject.store_translations(:de, greeting: "Hallo")
+        subject.translate(:en, :greeting, {}).should == "Hallo"
+      end
+    end
+
     if RUBY_VERSION > "1.9"
       it "produces UTF-8 when not using FastGettext to fix weird encoding bug" do
         subject.backend.should_receive(:translate).with('xx', 'c', {}).and_return 'ü'.force_encoding("US-ASCII")
