@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix translations with a `%` that is not part of a placeholder, like `must not exceed 100%`, raising an error
+
 ## 2.4.0
 
 - Respect application config when `config.i18n.fallbacks` is `true`

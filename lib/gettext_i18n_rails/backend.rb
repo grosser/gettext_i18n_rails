@@ -96,7 +96,7 @@ module GettextI18nRails
         end
 
         options = values.except(*reserved_keys)
-        options.any? ? (string % options) : string
+        options.any? ? I18n.interpolate(string, options) : string
       else
         string
       end

@@ -38,6 +38,11 @@ describe GettextI18nRails::Backend do
       subject.translate('xx','c',:scope=>['ab'], :a => 'X').should == 'aXb'
     end
 
+    it "keeps percent signs that are not part of a placeholder" do
+      FastGettext.should_receive(:current_repository).and_return 'ab.g'=>'a%{a}b 5% c 100%'
+      subject.translate('xx','g',:scope=>['ab'], :a => 'X').should == 'aXb 5% c 100%'
+    end
+
     it "will not try and interpolate when there are no options given" do
       FastGettext.should_receive(:current_repository).and_return 'ab.d' => 'a%{a}b'
       subject.translate('xx', 'd', :scope=>['ab']).should == 'a%{a}b'
