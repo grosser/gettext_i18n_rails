@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.4.1
+
 - Fix translations with a `%` that is not part of a placeholder, like `must not exceed 100%`, raising an error
 
 ## 2.4.0
